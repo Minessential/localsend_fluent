@@ -413,6 +413,8 @@
     },
     "addressInput": {
       "title": "Introdu adresa",
+      "hashtag": "Hashtag",
+      "ip": "Adresă IP",
       "recentlyUsed": "Folosit recent: "
     },
     "cancelSession": {

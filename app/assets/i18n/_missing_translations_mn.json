@@ -23,5 +23,11 @@
   },
   "progressPage": {
     "retry": "Retry"
+  },
+  "dialogs": {
+    "addressInput": {
+      "hashtag": "Hashtag",
+      "ip": "IP Address"
+    }
   }
 }
