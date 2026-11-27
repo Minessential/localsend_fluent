@@ -61,6 +61,17 @@ class ReceivePage extends StatefulWidget {
 }
 
 class _ReceivePageState extends State<ReceivePage> with Refena {
+  bool _declined = false;
+
+  void _decline(ReceivePageVm vm) {
+    // Explicit decline also pops the route, which invokes PopScope's callback.
+    if (_declined) {
+      return;
+    }
+    _declined = true;
+    vm.onDecline();
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch(
@@ -89,7 +100,7 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
         return PopScope(
           onPopInvokedWithResult: (didPop, result) {
             if (didPop) {
-              vm.onDecline();
+              _decline(vm);
             }
           },
           canPop: true,
@@ -259,7 +270,7 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
                               ],
                             ),
                           ),
-                          _Actions(vm),
+                          _Actions(vm, onDecline: () => _decline(vm)),
                         ],
                       ),
                     );
@@ -276,8 +287,9 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
 
 class _Actions extends StatelessWidget {
   final ReceivePageVm vm;
+  final VoidCallback onDecline;
 
-  const _Actions(this.vm);
+  const _Actions(this.vm, {required this.onDecline});
 
   @override
   Widget build(BuildContext context) {
@@ -321,28 +333,52 @@ class _Actions extends StatelessWidget {
       );
     }
 
+    void decline() {
+      onDecline();
+      context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+    }
+
+    final onAccept = selectedFiles.isEmpty ? null : vm.onAccept;
+
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            CustomIconLabelButton(
-              ButtonType.filled,
-              onPressed: selectedFiles.isEmpty ? null : () => vm.onAccept(),
-              icon: const Icon(FluentIcons.checkmark_12_regular, size: 12),
-              label: Text(t.general.accept),
-            ),
-            const SizedBox(width: 20),
-            CustomIconLabelButton(
-              ButtonType.outlined,
-              onPressed: () {
-                vm.onDecline();
-                context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
-              },
-              icon: const Icon(FluentIcons.dismiss_12_regular, size: 12),
-              label: Text(t.general.decline),
-            ),
-          ],
+        Focus(
+          autofocus: true,
+          onKeyEvent: (node, event) {
+            final keyboard = HardwareKeyboard.instance;
+            if (event is! KeyDownEvent || keyboard.isControlPressed || keyboard.isShiftPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
+              return KeyEventResult.ignored;
+            }
+            switch (event.logicalKey) {
+              case LogicalKeyboardKey.escape:
+                decline();
+                // Do not let the global ShortcutWatcher pop the page a second time.
+                return KeyEventResult.handled;
+              // Let focused buttons retain their own Enter activation.
+              case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter when node.hasPrimaryFocus:
+                onAccept?.call();
+                return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CustomIconLabelButton(
+                ButtonType.filled,
+                onPressed: onAccept,
+                icon: const Icon(FluentIcons.checkmark_12_regular, size: 12),
+                label: Text(t.general.accept),
+              ),
+              const SizedBox(width: 20),
+              CustomIconLabelButton(
+                ButtonType.outlined,
+                onPressed: decline,
+                icon: const Icon(FluentIcons.dismiss_12_regular, size: 12),
+                label: Text(t.general.decline),
+              ),
+            ],
+          ),
         ),
       ],
     );
