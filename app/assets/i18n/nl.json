@@ -105,10 +105,14 @@
       },
       "saveWindowPlacement": "Vensterpositie na beëindigen opslaan",
       "saveWindowPlacementWindows": "Vensterpositie na afsluiten opslaan",
+      "alwaysOnTop": "Altijd op voorgrond",
+      "alwaysOnTopUnavailable": "Niet ondersteund op Wayland",
       "minimizeToTray": "Sluiten: minimaliseren naar systeemvak/menubalk",
       "launchAtStartup": "Automatisch starten na aanmelden",
       "launchMinimized": "Automatisch starten: verborgen",
       "showInContextMenu": "LocalSend weergeven in contextmenu",
+      "softwareRendering": "Softwarematige weergave",
+      "softwareRenderingDescription": "Gebruik dit als het venster leeg blijft, haperingen vertoont of bij het opstarten sluit. Wordt na een herstart toegepast.",
       "animations": "Animaties"
     },
     "receive": {
@@ -211,13 +215,27 @@
     "verify": "Verifiëren",
     "info": {
       "name": "Naam",
-      "address": "Adres",
       "version": "Versie",
-      "protocol": "Protocol v{version}"
+      "protocol": "Protocol v{version}",
+      "address": "Adres"
+    },
+    "channels": {
+      "title": "Kanalen",
+      "you": "Jij",
+      "outgoing": "Uitgaand",
+      "incoming": "Inkomend",
+      "works": "Werkt",
+      "notTested": "Niet getest",
+      "failed": "Mislukt",
+      "notSeen": "Niet gezien"
     },
     "logs": {
       "title": "Logboeken",
       "empty": "Geen logboeken beschikbaar.",
+      "outbound": "Bereikt via {protocol} ({host})",
+      "outboundFailed": "Niet bereikbaar via {protocol} ({host}): {error}",
+      "inbound": "Heeft ons bereikt via {protocol} ({host})",
+      "multicastInbound": "Aankondiging ontvangen ({host})",
       "discovered": "Ontdekt via {protocol} ({host})",
       "updated": "Bijgewerkt via {protocol} ({host})"
     }
@@ -379,7 +397,8 @@
       "name": "Apparaatnaam",
       "auto": "(automatisch)",
       "ip": "IP-adres",
-      "port": "Poort"
+      "port": "Poort",
+      "invalidPort": "Vul een geheel getal in tussen 1 en 65535."
     },
     "fileInfo": {
       "title": "Bestandsinformatie",
