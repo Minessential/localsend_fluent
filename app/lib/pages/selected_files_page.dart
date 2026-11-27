@@ -5,6 +5,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/pages/base/base_dialog_page.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
+import 'package:localsend_app/util/message_preview.dart';
 import 'package:localsend_app/util/native/file_picker.dart';
 import 'package:localsend_app/util/native/open_file.dart';
 import 'package:localsend_app/util/ui/nav_bar_padding.dart';
@@ -90,12 +91,8 @@ class SelectedFilesPage extends StatelessWidget {
                 (context, index) {
                   final file = selectedFiles[index];
 
-                  final String? message;
-                  if (file.fileType == FileType.text && file.bytes != null) {
-                    message = utf8.decode(file.bytes!);
-                  } else {
-                    message = null;
-                  }
+                  // Decode only the label prefix; full text is loaded on demand in the editor.
+                  final messageBytes = file.fileType == FileType.text ? file.bytes : null;
 
                   return CardInkWell(
                     onPressed: file.path != null ? () async => openFile(context, file.fileType, file.path!) : null,
@@ -110,7 +107,7 @@ class SelectedFilesPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  message != null ? '"${message.replaceAll('\n', ' ')}"' : file.name,
+                                  messageBytes != null ? '"${createMessageLabel(messageBytes).replaceAll('\n', ' ')}"' : file.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.fade,
                                   softWrap: false,
@@ -119,14 +116,14 @@ class SelectedFilesPage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          if (file.fileType == FileType.text && file.bytes != null)
+                          if (messageBytes != null)
                             Tooltip(
                               message: t.general.edit,
                               child: IconButton(
                                 onPressed: () async {
                                   final result = await showDialog<String>(
                                     context: context,
-                                    builder: (_) => MessageInputDialog(initialText: message),
+                                    builder: (_) => MessageInputDialog(initialText: utf8.decode(messageBytes, allowMalformed: true)),
                                   );
                                   if (result != null) {
                                     ref.redux(selectedSendingFilesProvider).dispatch(UpdateMessageAction(message: result, index: index));

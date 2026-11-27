@@ -28,8 +28,7 @@ enum _EntryOption {
   open,
   showInFolder,
   info,
-  delete
-  ;
+  delete;
 
   String get label {
     return switch (this) {
@@ -170,7 +169,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                           ),
                           // const SizedBox(height: 6),
                           Text(
-                            '${entry.timestampString} - ${entry.fileSize.asReadableFileSize} - ${entry.senderAlias}',
+                            '${entry.timestampString(context)} - ${entry.fileSize.asReadableFileSize} - ${entry.senderAlias}',
                             maxLines: 1,
                             overflow: TextOverflow.fade,
                             softWrap: false,

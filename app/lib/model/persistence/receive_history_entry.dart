@@ -1,6 +1,6 @@
 import 'package:dart_mappable/dart_mappable.dart';
-import 'package:intl/intl.dart';
-import 'package:localsend_app/gen/strings.g.dart';
+import 'package:flutter/widgets.dart';
+import 'package:localsend_app/util/system_date_time_formatter.dart';
 import 'package:localsend_isolates/model/file_type.dart';
 
 part 'receive_history_entry.mapper.dart';
@@ -36,13 +36,8 @@ class ReceiveHistoryEntry with ReceiveHistoryEntryMappable {
     required this.timestamp,
   });
 
-  /// Format string using the intl package.
-  /// Because the raw timestamp is saved in UTC, we need to transform it to local time zone first.
-  String get timestampString {
-    final localTimestamp = timestamp.toLocal();
-    final languageTag = LocaleSettings.currentLocale.languageTag;
-    return '${DateFormat.yMd(languageTag).format(localTimestamp)} ${DateFormat.jm(languageTag).format(localTimestamp)}';
-  }
+  /// The persisted UTC timestamp, displayed in the local time zone and system format.
+  String timestampString(BuildContext context) => SystemDateTimeFormatter.dateTime(context, timestamp.toLocal());
 
   static const fromJson = ReceiveHistoryEntryMapper.fromJson;
 }

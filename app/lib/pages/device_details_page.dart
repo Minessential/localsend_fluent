@@ -1,12 +1,15 @@
 import 'package:fluent_ui/fluent_ui.dart' hide FluentIcons;
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
 import 'package:localsend_app/gen/strings.g.dart';
 import 'package:localsend_app/model/persistence/favorite_device.dart';
 import 'package:localsend_app/pages/base/base_normal_page.dart';
 import 'package:localsend_app/pages/verify_page.dart';
 import 'package:localsend_app/provider/favorites_provider.dart';
 import 'package:localsend_app/util/favorites.dart';
+import 'package:localsend_app/util/system_date_time_formatter.dart';
+import 'package:localsend_app/util/ui/snackbar.dart';
+import 'package:localsend_app/widget/device_channels.dart';
 import 'package:localsend_app/widget/dialogs/favorite_delete_dialog.dart';
 import 'package:localsend_app/widget/dialogs/favorite_edit_dialog.dart';
 import 'package:localsend_app/widget/fluent/custom_icon_label_button.dart';
@@ -16,10 +19,7 @@ import 'package:localsend_isolates/model/device.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
-final _timeFormat = DateFormat.jm(LocaleSettings.currentLocale.languageTag);
-
-/// Shows the general information of a discovered device and
-/// the log of its retained discovery confirmations.
+/// Shows device information, directional channel reachability, and retained observations.
 class DeviceDetailsPage extends StatefulWidget {
   final Device device;
 
@@ -114,8 +114,38 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
               ],
             ),
           ),
+          if (device.channels.isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Text(t.deviceDetailsPage.channels.title, style: theme.typography.subtitle),
+            const SizedBox(height: 12),
+            DeviceChannels(device: device, logs: _logs),
+          ],
           const SizedBox(height: 28),
-          Text(t.deviceDetailsPage.logs.title, style: theme.typography.subtitle),
+          Row(
+            children: [
+              Expanded(child: Text(t.deviceDetailsPage.logs.title, style: theme.typography.subtitle)),
+              Tooltip(
+                message: t.general.copy,
+                child: IconButton(
+                  icon: const Icon(FluentIcons.copy_20_regular, size: 20),
+                  onPressed: _logs.isEmpty
+                      ? null
+                      : () async {
+                          try {
+                            await Clipboard.setData(
+                              ClipboardData(
+                                text: _logs.map((log) => '[${SystemDateTimeFormatter.time(context, log.timestamp)}] ${log.description}').join('\n'),
+                              ),
+                            );
+                            if (context.mounted) context.showSnackBar(t.general.copiedToClipboard);
+                          } catch (e) {
+                            if (context.mounted) context.showSnackBar('${t.general.error}: $e');
+                          }
+                        },
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 12),
           if (_logs.isEmpty)
             Text(t.deviceDetailsPage.logs.empty, style: TextStyle(color: theme.resources.textFillColorSecondary))
@@ -125,7 +155,7 @@ class _DeviceDetailsPageState extends State<DeviceDetailsPage> with Refena {
               child: Column(
                 children: [
                   for (var index = 0; index < _logs.length; index++) ...[
-                    _LogRow(log: _logs[index]),
+                    DeviceLogRow(log: _logs[index]),
                     if (index < _logs.length - 1) const Divider(),
                   ],
                 ],
@@ -163,10 +193,10 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
-class _LogRow extends StatelessWidget {
+class DeviceLogRow extends StatelessWidget {
   final DeviceLog log;
 
-  const _LogRow({required this.log});
+  const DeviceLogRow({required this.log});
 
   @override
   Widget build(BuildContext context) {
@@ -176,11 +206,20 @@ class _LogRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(FluentIcons.clock_16_regular, size: 16, color: theme.resources.textFillColorSecondary),
+          Icon(
+            switch (log.event) {
+              DeviceLogOutbound() => FluentIcons.arrow_upload_16_regular,
+              DeviceLogOutboundFailed() => FluentIcons.error_circle_16_regular,
+              DeviceLogInbound() => FluentIcons.arrow_download_16_regular,
+              DeviceLogMulticastInbound() => FluentIcons.wifi_1_20_regular,
+            },
+            size: 16,
+            color: log.event is DeviceLogOutboundFailed ? theme.resources.systemFillColorCritical : theme.resources.textFillColorSecondary,
+          ),
           const SizedBox(width: 10),
           SizedBox(
             width: 72,
-            child: Text(_timeFormat.format(log.timestamp), style: TextStyle(color: theme.resources.textFillColorSecondary)),
+            child: Text(SystemDateTimeFormatter.time(context, log.timestamp), style: TextStyle(color: theme.resources.textFillColorSecondary)),
           ),
           const SizedBox(width: 8),
           Expanded(child: Text(log.description)),
@@ -192,13 +231,15 @@ class _LogRow extends StatelessWidget {
 
 extension on DeviceLog {
   String get description {
-    // Keep the existing log layout until the directional diagnostics UI is ported.
     return switch (event) {
-      DeviceLogOutbound(:final channel) ||
-      DeviceLogInbound(:final channel) => t.deviceDetailsPage.logs.updated(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host),
-      DeviceLogOutboundFailed(:final channel, :final error) =>
-        '${t.deviceDetailsPage.logs.updated(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host)}: $error',
-      DeviceLogMulticastInbound(:final host) => t.deviceDetailsPage.logs.updated(protocol: 'UDP', host: host),
+      DeviceLogOutbound(:final channel) => t.deviceDetailsPage.logs.outbound(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host),
+      DeviceLogInbound(:final channel) => t.deviceDetailsPage.logs.inbound(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host),
+      DeviceLogOutboundFailed(:final channel, :final error) => t.deviceDetailsPage.logs.outboundFailed(
+        protocol: channel.https ? 'HTTPS' : 'HTTP',
+        host: channel.host,
+        error: error,
+      ),
+      DeviceLogMulticastInbound(:final host) => t.deviceDetailsPage.logs.multicastInbound(host: host),
     };
   }
 }

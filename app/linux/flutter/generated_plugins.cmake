@@ -10,6 +10,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   open_file_linux
   pasteboard
   screen_retriever_linux
+  system_date_time_format
   system_theme
   tray_manager
   uri_content

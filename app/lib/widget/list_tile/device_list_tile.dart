@@ -67,7 +67,7 @@ class DeviceListTile extends StatelessWidget {
               DeviceBadge(
                 backgroundColor: badgeColor,
                 foregroundColor: FluentTheme.of(context).resources.textFillColorPrimary,
-                label: 'HTTP',
+                label: device.https ? 'HTTPS' : 'HTTP',
               )
             else
               DeviceBadge(

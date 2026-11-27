@@ -29,26 +29,42 @@ class _MessageInputDialogState extends State<MessageInputDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return ContentDialog(
-      title: Text(t.dialogs.messageInput.title),
-      content: IntrinsicHeight(
-        child: CustomTextBox(
-          controller: _textController,
-          keyboardType: TextInputType.multiline,
-          maxLines: null,
-          autofocus: true,
+    return Padding(
+      // Fluent's ContentDialog does not apply the keyboard insets itself.
+      padding: MediaQuery.viewInsetsOf(context),
+      child: ContentDialog(
+        // Scroll the heading as well at large accessibility text scales, while
+        // keeping the action bar outside the scrollable area.
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.dialogs.messageInput.title, style: FluentTheme.of(context).typography.title),
+              const SizedBox(height: 12),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 240),
+                child: CustomTextBox(
+                  controller: _textController,
+                  keyboardType: TextInputType.multiline,
+                  maxLines: null,
+                  autofocus: true,
+                ),
+              ),
+            ],
+          ),
         ),
+        actions: [
+          FilledButton(
+            onPressed: () => context.pop(_textController.text),
+            child: Text(t.general.confirm),
+          ),
+          Button(
+            onPressed: () => context.pop(),
+            child: Text(t.general.cancel),
+          ),
+        ],
       ),
-      actions: [
-        FilledButton(
-          onPressed: () => context.pop(_textController.text),
-          child: Text(t.general.confirm),
-        ),
-        Button(
-          onPressed: () => context.pop(),
-          child: Text(t.general.cancel),
-        ),
-      ],
     );
   }
 }
