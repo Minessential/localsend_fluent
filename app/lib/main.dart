@@ -40,7 +40,7 @@ Future<void> main(List<String> args) async {
       titleBarStyle: TitleBarStyle.hidden,
     );
     await windowManager.waitUntilReadyToShow(windowOptions, () async {
-      await windowManager.setMinimumSize(const Size(450, 700));
+      // preInit already applies the minimum and restores placement before this window setup.
       await windowManager.show();
       await windowManager.focus();
       await windowManager.setPreventClose(true);
