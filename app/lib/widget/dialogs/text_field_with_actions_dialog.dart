@@ -6,10 +6,20 @@ import 'package:routerino/routerino.dart';
 class TextFieldWithActionsDialog extends StatelessWidget {
   final String name;
   final TextEditingController controller;
-  final ValueChanged<String> onChanged;
+  final bool allowEmpty;
+
+  /// Called while typing. Cancellation does not undo this callback's effects.
+  final ValueChanged<String>? onChanged;
   final List<Widget> actions;
-  const TextFieldWithActionsDialog(
-      {super.key, required this.name, required this.controller, required this.onChanged, required this.actions});
+
+  const TextFieldWithActionsDialog({
+    super.key,
+    required this.name,
+    required this.controller,
+    this.allowEmpty = true,
+    this.onChanged,
+    required this.actions,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +38,11 @@ class TextFieldWithActionsDialog extends StatelessWidget {
                   textAlign: TextAlign.center,
                   onChanged: onChanged,
                   autofocus: true,
-                  onSubmitted: (_) => context.pop(),
+                  onSubmitted: (text) {
+                    if (allowEmpty || text.trim().isNotEmpty) {
+                      context.pop(text);
+                    }
+                  },
                 ),
               ),
               ...actions,
@@ -37,12 +51,17 @@ class TextFieldWithActionsDialog extends StatelessWidget {
         ],
       ),
       actions: [
-        Container(),
-        FilledButton(
+        Button(
           onPressed: () => context.pop(),
-          child: Text(t.general.confirm),
+          child: Text(t.general.cancel),
         ),
-        Container(),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, child) => FilledButton(
+            onPressed: allowEmpty || value.text.trim().isNotEmpty ? () => context.pop(controller.text) : null,
+            child: Text(t.general.confirm),
+          ),
+        ),
       ],
     );
   }

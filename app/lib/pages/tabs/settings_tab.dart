@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:fluent_ui/fluent_ui.dart' hide FluentIcons;
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
@@ -19,6 +17,7 @@ import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
 import 'package:localsend_app/util/i18n.dart';
 import 'package:localsend_app/util/native/channel/macos_channel.dart';
+import 'package:localsend_app/util/native/device_info_helper.dart';
 import 'package:localsend_app/util/native/pick_directory_path.dart';
 import 'package:localsend_app/util/native/platform_check.dart';
 import 'package:localsend_app/widget/dialogs/pin_dialog.dart';
@@ -101,6 +100,18 @@ class SettingsTab extends StatelessWidget {
                   // onTap: () => vm.onTapLanguage(context),
                 ),
                 if (checkPlatformIsDesktop()) ...[
+                  _BooleanEntry(
+                    icon: FluentIcons.pin_24_regular,
+                    label: t.settingsTab.general.alwaysOnTop,
+                    value: checkPlatformIsNotWaylandDesktop() && vm.settings.alwaysOnTop,
+                    subtitle: checkPlatformIsNotWaylandDesktop() ? null : t.settingsTab.general.alwaysOnTopUnavailable,
+                    onChanged: checkPlatformIsNotWaylandDesktop()
+                        ? (b) async {
+                            await ref.notifier(settingsProvider).setAlwaysOnTop(b);
+                          }
+                        : null,
+                  ),
+
                   /// Wayland does window position handling, so there's no need for it. See [https://github.com/localsend/localsend/issues/544]
                   if (vm.advanced && checkPlatformIsNotWaylandDesktop())
                     _BooleanEntry(
@@ -371,28 +382,20 @@ class SettingsTab extends StatelessWidget {
                   prefixIcon: FluentIcons.rename_24_regular,
                   icon: FluentIcons.edit_24_regular,
                   onTap: () async {
-                    await showDialog(
+                    final originalText = vm.aliasController.text;
+                    final confirmedText = await showDialog<String>(
                       context: context,
-                      builder: (context) {
+                      builder: (dialogContext) {
                         return TextFieldWithActionsDialog(
                           name: t.settingsTab.network.alias,
                           controller: vm.aliasController,
-                          onChanged: (s) async {
-                            await ref.notifier(settingsProvider).setAlias(s);
-                          },
+                          allowEmpty: false,
                           actions: [
                             Tooltip(
                               message: t.settingsTab.network.generateRandomAlias,
                               child: IconButton(
-                                onPressed: () async {
-                                  // Generates random alias
-                                  final newAlias = generateRandomAlias();
-
-                                  // Update the TextField with the new alias
-                                  vm.aliasController.text = newAlias;
-
-                                  // Persist the new alias using the settingsProvider
-                                  await ref.notifier(settingsProvider).setAlias(newAlias);
+                                onPressed: () {
+                                  vm.aliasController.text = generateRandomAlias();
                                 },
                                 icon: const Icon(FluentIcons.sparkle_24_regular),
                               ),
@@ -401,16 +404,14 @@ class SettingsTab extends StatelessWidget {
                               message: t.settingsTab.network.useSystemName,
                               child: IconButton(
                                 onPressed: () async {
-                                  final String newAlias;
-                                  if (Platform.isMacOS) {
-                                    final result = await Process.run('scutil', ['--get', 'ComputerName']);
-                                    newAlias = result.stdout.toString().trim();
-                                  } else {
-                                    newAlias = Platform.localHostname;
+                                  final systemName = await getDeviceName();
+                                  if (systemName == null || !dialogContext.mounted) {
+                                    return;
                                   }
-
-                                  vm.aliasController.text = newAlias;
-                                  await ref.notifier(settingsProvider).setAlias(newAlias);
+                                  if (!(ModalRoute.of(dialogContext)?.isCurrent ?? false)) {
+                                    return;
+                                  }
+                                  vm.aliasController.text = systemName;
                                 },
                                 icon: const Icon(FluentIcons.desktop_24_regular),
                               ),
@@ -419,6 +420,14 @@ class SettingsTab extends StatelessWidget {
                         );
                       },
                     );
+                    if (!context.mounted) return;
+                    final alias = confirmedText?.trim();
+                    if (alias == null || alias.isEmpty) {
+                      vm.aliasController.text = originalText;
+                      return;
+                    }
+                    vm.aliasController.text = alias;
+                    await ref.notifier(settingsProvider).setAlias(alias);
                   },
                 ),
                 if (vm.advanced)
@@ -761,11 +770,13 @@ class _SettingExpanderEntry extends StatelessWidget {
 class _BooleanEntry extends StatelessWidget {
   final String label;
   final bool value;
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
   final IconData? icon;
+  final String? subtitle;
 
   const _BooleanEntry({
     this.icon,
+    this.subtitle,
     required this.label,
     required this.value,
     required this.onChanged,
@@ -776,6 +787,7 @@ class _BooleanEntry extends StatelessWidget {
     return _SettingsEntry(
       icon: icon,
       label: label,
+      subtitle: subtitle,
       child: ToggleSwitch(
         onChanged: onChanged,
         checked: value,
