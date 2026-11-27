@@ -192,10 +192,13 @@ class _LogRow extends StatelessWidget {
 
 extension on DeviceLog {
   String get description {
-    final protocol = channel.https ? 'HTTPS' : 'HTTP';
-    return switch (kind) {
-      DeviceLogKind.discovered => t.deviceDetailsPage.logs.discovered(protocol: protocol, host: channel.host),
-      DeviceLogKind.updated => t.deviceDetailsPage.logs.updated(protocol: protocol, host: channel.host),
+    // Keep the existing log layout until the directional diagnostics UI is ported.
+    return switch (event) {
+      DeviceLogOutbound(:final channel) ||
+      DeviceLogInbound(:final channel) => t.deviceDetailsPage.logs.updated(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host),
+      DeviceLogOutboundFailed(:final channel, :final error) =>
+        '${t.deviceDetailsPage.logs.updated(protocol: channel.https ? 'HTTPS' : 'HTTP', host: channel.host)}: $error',
+      DeviceLogMulticastInbound(:final host) => t.deviceDetailsPage.logs.updated(protocol: 'UDP', host: host),
     };
   }
 }
