@@ -132,6 +132,37 @@ static RenderCheck read_render_check(MyApplication* self) {
   return result;
 }
 
+// Serializes the decisions about the render check. The check file itself cannot
+// do that: it is replaced whenever a launch arms it, so two launches that both
+// observed no check could otherwise replace each other's locked file and leave
+// the surviving launch without a crash marker. This file is never replaced or
+// removed, so holding it makes inspection, installation and removal one step.
+// Returns -1 when the lock cannot be taken, which keeps the previous behavior.
+static int lock_render_check_guard(MyApplication* self) {
+  if (g_mkdir_with_parents(self->state_dir, 0700) != 0) {
+    return -1;
+  }
+  g_autofree gchar* path =
+      g_strdup_printf("%s.lock", self->render_check_path);
+  int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+  if (fd < 0) {
+    return -1;
+  }
+  if (flock(fd, LOCK_EX) != 0) {
+    close(fd);
+    return -1;
+  }
+  return fd;
+}
+
+static void unlock_render_check_guard(int fd) {
+  if (fd < 0) {
+    return;
+  }
+  flock(fd, LOCK_UN);
+  close(fd);
+}
+
 // Deletes the render check if this launch owns it.
 static void release_render_check(MyApplication* self) {
   int fd = self->render_check_fd;
@@ -139,9 +170,11 @@ static void release_render_check(MyApplication* self) {
     return;
   }
   self->render_check_fd = -1;
+  const int guard = lock_render_check_guard(self);
   if (fd_matches_path(fd, self->render_check_path)) {
     unlink(self->render_check_path);
   }
+  unlock_render_check_guard(guard);
   close(fd);
 }
 
@@ -186,6 +219,10 @@ static bool setup_renderer(MyApplication* self, bool start_hidden) {
     return false;
   }
 
+  // Hold the guard across the whole decision, so a concurrent launch cannot
+  // install or remove the check between our inspection and our own arm.
+  const int guard = lock_render_check_guard(self);
+  bool armed = false;
   switch (read_render_check(self)) {
     case RenderCheck::kCrashed:
       g_warning(
@@ -194,21 +231,18 @@ static bool setup_renderer(MyApplication* self, bool start_hidden) {
       write_state_file(self, kSoftwareRenderingFile);
       delete_state_file(self, kRenderCheckFile);
       g_setenv("FLUTTER_LINUX_RENDERER", "software", TRUE);
-      return false;
+      break;
     case RenderCheck::kRunning:
       // Another launch is still checking this renderer. This one most likely
       // hands over to it, and only one check fits into the file anyway.
-      return false;
+      break;
     case RenderCheck::kNone:
+      // A hidden window may never render, which would look like a crash.
+      armed = !start_hidden && arm_render_check(self);
       break;
   }
-
-  if (start_hidden) {
-    // A hidden window may never render, which would look like a crash.
-    return false;
-  }
-
-  return arm_render_check(self);
+  unlock_render_check_guard(guard);
+  return armed;
 }
 
 static gboolean render_check_passed_cb(gpointer user_data) {
