@@ -1,12 +1,16 @@
 import 'dart:async';
 
 import 'package:dart_mappable/dart_mappable.dart';
+import 'package:fluent_ui/fluent_ui.dart' show showDialog;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_displaymode/flutter_displaymode.dart';
 import 'package:localsend_app/config/refena.dart';
 import 'package:localsend_app/config/theme.dart';
+import 'package:localsend_app/gen/assets.gen.dart';
+import 'package:localsend_app/model/changelog.dart';
+import 'package:localsend_app/pages/changelog_page.dart';
 import 'package:localsend_app/pages/home_page.dart';
 import 'package:localsend_app/pages/home_page_controller.dart';
 import 'package:localsend_app/pages/whats_new_page.dart';
@@ -25,6 +29,7 @@ import 'package:localsend_app/provider/settings_provider.dart';
 import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/provider/version_provider.dart';
 import 'package:localsend_app/provider/window_dimensions_provider.dart';
+import 'package:localsend_app/util/changelog.dart';
 import 'package:localsend_app/util/i18n.dart';
 import 'package:localsend_app/util/native/autostart_helper.dart';
 import 'package:localsend_app/util/native/cache_helper.dart';
@@ -40,6 +45,7 @@ import 'package:localsend_app/util/notification_strings.dart';
 import 'package:localsend_app/util/ui/dynamic_colors.dart';
 import 'package:localsend_app/util/ui/snackbar.dart';
 import 'package:localsend_app/widget/dialogs/local_network_dialog.dart';
+import 'package:localsend_app/widget/dialogs/whats_new_dialog.dart';
 import 'package:localsend_isolates/isolate.dart';
 import 'package:localsend_isolates/model/dto/file_dto.dart';
 import 'package:localsend_isolates/model/dto/multicast_dto.dart';
@@ -315,17 +321,46 @@ Future<void> postInit(BuildContext context, Ref ref, bool appStart) async {
     ref.global.dispatchAsync(ClearCacheAction()); // ignore: unawaited_futures
   }
 
-  if (!ref.read(persistenceProvider).isFirstAppStart) {
-    WhatsNewPage? whatsNew = WhatsNewPage.fromLastVersion(lastVersion: ref.read(persistenceProvider).getWhatsNew());
-    if (whatsNew != null) {
-      // ignore: unawaited_futures
-      ref.global.dispatchAsync(NavigateAction.push(whatsNew));
+  if (appStart) {
+    final persistence = ref.read(persistenceProvider);
+    final version = (await ref.future(versionProvider)).version;
+    final lastVersion = persistence.getWhatsNew();
+    final whatsNew = persistence.isFirstAppStart ? null : WhatsNewPage.fromLastVersion(lastVersion: lastVersion);
+    ChangelogRelease? release;
+    if (!persistence.isFirstAppStart && whatsNew == null && lastVersion != null && isNewerVersion(version, lastVersion)) {
+      try {
+        final releases = parseChangelog(await rootBundle.loadString(Assets.changelog));
+        release = releases.where((release) => release.version == version).firstOrNull;
+      } catch (error, stackTrace) {
+        _logger.warning('Loading release notes failed', error, stackTrace);
+      }
+    }
+
+    // Record the version once before presenting UI, so another home page cannot repeat it.
+    await persistence.setWhatsNew(version);
+
+    if (context.mounted) {
+      if (whatsNew != null) {
+        unawaited(ref.global.dispatchAsync(NavigateAction.push(whatsNew)));
+      } else if (release != null) {
+        unawaited(
+          WhatsNewDialog.open(context, release)
+              .then((showChangelog) async {
+                if (showChangelog && context.mounted) {
+                  await showDialog<void>(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => const ChangelogPage(),
+                  );
+                }
+              })
+              .catchError((Object error, StackTrace stackTrace) {
+                _logger.warning('Presenting release notes failed', error, stackTrace);
+              }),
+        );
+      }
     }
   }
-
-  await ref.future(versionProvider).then((version) async {
-    await ref.read(persistenceProvider).setWhatsNew(version.version);
-  });
 
   // [FOSS_REMOVE_START]
   if (checkPlatformSupportPayment()) {
