@@ -25,8 +25,15 @@ class FavoritesDialog extends StatefulWidget {
 }
 
 class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
+  final _scrollController = ScrollController();
   bool _fetching = false;
   String? _error;
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   /// Checks if the device is reachable and pops the dialog with the result if it is.
   Future<void> _checkConnectionToDevice(FavoriteDevice favorite) async {
@@ -73,78 +80,90 @@ class _FavoritesDialogState extends State<FavoritesDialog> with Refena {
     final favorites = ref.watch(favoritesProvider);
 
     return ContentDialog(
-      title: Text(t.dialogs.favoriteDialog.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (favorites.isEmpty)
-            Text(
-              t.dialogs.favoriteDialog.noFavorites,
-              style: TextStyle(color: FluentTheme.of(context).autoGrey),
-            ),
-          for (final favorite in favorites)
-            CardInkWell(
-              onPressed: _fetching ? null : () async => await _checkConnectionToDevice(favorite),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Row(
-                  children: [
-                    Expanded(child: Text('${favorite.alias}\n(${favorite.ip})', textAlign: TextAlign.left)),
-                    Tooltip(
-                      message: t.general.edit,
-                      child: IconButton(
-                        onPressed: _fetching ? null : () async => await _showDeviceDialog(favorite),
-                        icon: const Icon(FluentIcons.edit_20_regular, size: 18),
-                      ),
-                    ),
-                    SizedBox(width: 5),
-                    Tooltip(
-                      message: t.general.delete,
-                      child: IconButton(
-                        onPressed: _fetching
-                            ? null
-                            : () async {
-                                final result = await showDialog<bool>(
-                                  context: context,
-                                  builder: (_) => FavoriteDeleteDialog(favorite),
-                                );
+      content: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+        child: Scrollbar(
+          controller: _scrollController,
+          child: SingleChildScrollView(
+            controller: _scrollController,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Scroll the heading too: Fluent's ContentDialog keeps its own title outside the
+                // scrollable area, which overflows a short dialog at large accessibility text scales.
+                Text(t.dialogs.favoriteDialog.title, style: FluentTheme.of(context).typography.title),
+                const SizedBox(height: 12),
+                if (favorites.isEmpty)
+                  Text(
+                    t.dialogs.favoriteDialog.noFavorites,
+                    style: TextStyle(color: FluentTheme.of(context).autoGrey),
+                  ),
+                for (final favorite in favorites)
+                  CardInkWell(
+                    onPressed: _fetching ? null : () async => await _checkConnectionToDevice(favorite),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      child: Row(
+                        children: [
+                          Expanded(child: Text('${favorite.alias}\n(${favorite.ip})', textAlign: TextAlign.left)),
+                          Tooltip(
+                            message: t.general.edit,
+                            child: IconButton(
+                              onPressed: _fetching ? null : () async => await _showDeviceDialog(favorite),
+                              icon: const Icon(FluentIcons.edit_20_regular, size: 18),
+                            ),
+                          ),
+                          SizedBox(width: 5),
+                          Tooltip(
+                            message: t.general.delete,
+                            child: IconButton(
+                              onPressed: _fetching
+                                  ? null
+                                  : () async {
+                                      final result = await showDialog<bool>(
+                                        context: context,
+                                        builder: (_) => FavoriteDeleteDialog(favorite),
+                                      );
 
-                                if (context.mounted && result == true) {
-                                  await context.ref
-                                      .redux(favoritesProvider)
-                                      .dispatchAsync(RemoveFavoriteAction(deviceFingerprint: favorite.fingerprint));
-                                }
-                              },
-                        icon: const Icon(FluentIcons.delete_20_regular, size: 18),
+                                      if (context.mounted && result == true) {
+                                        await context.ref
+                                            .redux(favoritesProvider)
+                                            .dispatchAsync(RemoveFavoriteAction(deviceFingerprint: favorite.fingerprint));
+                                      }
+                                    },
+                              icon: const Icon(FluentIcons.delete_20_regular, size: 18),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ),
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                children: [
-                  Text(t.general.error, style: TextStyle(color: Colors.warningPrimaryColor)),
-                  if (_error != null) ...[
-                    const SizedBox(width: 5),
-                    IconButton(
-                      onPressed: () async {
-                        await showDialog(
-                          context: context,
-                          builder: (_) => ErrorDialog(error: _error!),
-                        );
-                      },
-                      icon: Icon(FluentIcons.info_20_regular, color: Colors.warningPrimaryColor, size: 20),
+                  ),
+                if (_error != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 10),
+                    child: Row(
+                      children: [
+                        Text(t.general.error, style: TextStyle(color: Colors.warningPrimaryColor)),
+                        if (_error != null) ...[
+                          const SizedBox(width: 5),
+                          IconButton(
+                            onPressed: () async {
+                              await showDialog(
+                                context: context,
+                                builder: (_) => ErrorDialog(error: _error!),
+                              );
+                            },
+                            icon: Icon(FluentIcons.info_20_regular, color: Colors.warningPrimaryColor, size: 20),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ],
-              ),
+                  ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
       actions: [
         FilledButton(
