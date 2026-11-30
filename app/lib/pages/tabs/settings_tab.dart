@@ -165,6 +165,15 @@ class SettingsTab extends StatelessWidget {
                       onChanged: (_) => vm.onToggleShowInContextMenu(context),
                     ),
                   ],
+                  if (vm.advanced && checkPlatform([TargetPlatform.linux])) ...[
+                    _BooleanEntry(
+                      icon: FluentIcons.developer_board_24_regular,
+                      label: t.settingsTab.general.softwareRendering,
+                      subtitle: t.settingsTab.general.softwareRenderingDescription,
+                      value: vm.softwareRendering,
+                      onChanged: (_) => vm.onToggleSoftwareRendering(context),
+                    ),
+                  ],
                 ],
                 _BooleanEntry(
                   icon: FluentIcons.play_circle_sparkle_24_regular,
