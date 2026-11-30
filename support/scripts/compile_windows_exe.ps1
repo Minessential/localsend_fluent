@@ -4,9 +4,9 @@ $makepri = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\ma
 
 cd app
 
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build windows
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- flutter build windows
 
 Remove-Item "D:\inno" -Force  -Recurse -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path "D:\inno"

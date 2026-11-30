@@ -4,9 +4,9 @@
 
 cd app
 
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build windows
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- flutter build windows
 
 Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath LocalSend-XXX-windows-x86-64.zip
 

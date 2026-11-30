@@ -156,18 +156,19 @@ LocalSend 使用安全通信协议，允许设备通过 REST API 进行通信。
 
 要从源代码编译 LocalSend，请按照以下步骤进行操作：
 
-1. [直接](https://flutter.dev)安装 Flutter 或使用 [fvm](https://fvm.app) 安装（所需版本见 [.fvmrc](/.fvmrc)）。
+1. 安装 [mise](https://mise.jdx.dev)（所需 Flutter 版本固定于 [mise.toml](/mise.toml)）。
 2. 安装 [Rust](https://www.rust-lang.org/tools/install)。
 3. 克隆 `LocalSend` 代码库。
-4. 执行 `cd app` 进入 app 目录。
-5. 运行 `flutter pub get` 下载依赖项。
-6. 运行 `flutter run` 启动应用程序。
+4. 执行 `mise install` 安装固定版本的工具链。
+5. 执行 `cd app` 进入 app 目录。
+6. 运行 `flutter pub get` 下载依赖项。
+7. 运行 `flutter run` 启动应用程序。
 
 > [!NOTE]
-> LocalSend 目前需要老版本的 Flutter （具体见 [.fvmrc](/.fvmrc)）
+> LocalSend 目前需要老版本的 Flutter （具体见 [mise.toml](/mise.toml)）
 > 因而一些构建问题也许是系统安装的 Flutter 版本和 LocalSend 所需的 Flutter 版本不一致导致的。
-> 为了在开发过程中保持一致性，LocalSend 使用 [fvm](https://fvm.app) 来管理此项目的 Flutter 版本。
-> 安装 `fvm` 后，请运行 `fvm flutter` 而非 `flutter` 。
+> 为了在开发过程中保持一致性，LocalSend 使用 [mise](https://mise.jdx.dev) 来管理此项目的 Flutter 版本。
+> 启用 mise（`mise activate`）后，`flutter`/`dart` 即指向固定版本；否则请在命令前加 `mise exec --`，例如 `mise exec -- flutter run` 。
 
 ## 命令行界面
 

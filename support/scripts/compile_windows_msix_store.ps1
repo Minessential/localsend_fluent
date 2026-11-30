@@ -2,10 +2,10 @@
 # git reset --hard origin/main
 # git pull
 
-fvm flutter clean
-fvm flutter pub get
-fvm dart run build_runner build -d
-fvm flutter pub run msix:create --store
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- dart run build_runner build -d
+mise exec -- flutter pub run msix:create --store
 
 Move-Item -Path build/windows/x64/runner/Release/localsend_app.msix -Destination LocalSend-XXX-windows-x86-64-store.msix
 

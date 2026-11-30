@@ -3,12 +3,12 @@
 # git pull
 
 cd app
-fvm flutter clean
-fvm flutter pub get
-fvm flutter precache --ios
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- flutter precache --ios
 (
 	cd ios
 	pod update
 )
-fvm flutter build ipa
+mise exec -- flutter build ipa
 cd ..

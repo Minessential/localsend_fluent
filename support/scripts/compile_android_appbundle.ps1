@@ -3,9 +3,9 @@
 # git pull
 
 cd app
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build appbundle
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- flutter build appbundle
 cd ..
 
 Write-Output 'Generated Android Appbundle!'

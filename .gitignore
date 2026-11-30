@@ -14,7 +14,7 @@
 
 /secrets
 
-# FVM Version Cache
+# Legacy fvm cache (the SDK is managed by mise now, see mise.toml)
 .fvm/
 
 # macOS

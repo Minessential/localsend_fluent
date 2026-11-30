@@ -2,10 +2,10 @@ import 'dart:io';
 
 /// Updates the app version in all files checked by CI.
 ///
-/// Usage: fvm dart run release.dart 1.18.1+61
+/// Usage: mise exec -- dart run release.dart 1.18.1+61
 void main(List<String> args) {
   if (args.length != 1) {
-    print('Usage: fvm dart run release.dart <version>+<build>');
+    print('Usage: mise exec -- dart run release.dart <version>+<build>');
     exit(1);
   }
 

@@ -167,18 +167,20 @@ For more information on the LocalSend Protocol, see the [documentation](https://
 
 To compile LocalSend from the source code, follow these steps:
 
-1. Install Flutter [directly](https://flutter.dev) or using [fvm](https://fvm.app) (see [version required](.fvmrc))
+1. Install [mise](https://mise.jdx.dev) — it reads the required Flutter version from [mise.toml](mise.toml)
 2. Install [Rust](https://www.rust-lang.org/tools/install)
 3. Clone the `LocalSend` repository
-4. Run `cd app` to enter the app directory
-5. Run `flutter pub get` to download dependencies
-6. Run `flutter run` to start the app
+4. Run `mise install` once to install the pinned toolchain
+5. Run `cd app` to enter the app directory
+6. Run `flutter pub get` to download dependencies
+7. Run `flutter run` to start the app
 
 > [!NOTE]
-> LocalSend currently requires an older Flutter version (specified in [.fvmrc](.fvmrc))
+> LocalSend currently requires an older Flutter version (specified in [mise.toml](mise.toml))
 > and thus build issues may be caused by a mismatch between the required and the (system-wide) installed Flutter version.  
-> To make development more consistent, LocalSend uses [fvm](https://fvm.app) to manage the project Flutter version.
-> After installing `fvm`, run `fvm flutter` instead of `flutter`.
+> To make development more consistent, LocalSend uses [mise](https://mise.jdx.dev) to manage the project Flutter version.
+> With mise activated (`mise activate`), `flutter` and `dart` already use the pinned SDK; otherwise prefix commands
+> with `mise exec --`, e.g. `mise exec -- flutter run`.
 
 ## Command Line Interface
 

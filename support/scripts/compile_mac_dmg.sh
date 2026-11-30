@@ -5,9 +5,9 @@ VERSION=$(sed -n 's/^version: \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' app/pubspec.yam
 DMG="LocalSend-$VERSION.dmg"
 
 cd app
-fvm flutter clean
-fvm flutter pub get
-fvm flutter build macos
+mise exec -- flutter clean
+mise exec -- flutter pub get
+mise exec -- flutter build macos
 
 # sign the app
 echo

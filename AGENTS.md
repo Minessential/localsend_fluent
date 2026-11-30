@@ -31,7 +31,7 @@ The app depends on **only** `localsend_isolates` — not on `flutter_rust_bridge
 
 ## Flutter version
 
-Pinned to the version in `.fvmrc` (also mirrored in `.github/workflows/ci.yml` and `app/pubspec.yaml`, plus the `support/submodules/flutter` git submodule). Use **`fvm flutter` / `fvm dart`** instead of the system-wide toolchain.
+Pinned to the version in `mise.toml` (`[tools] flutter`, also mirrored in `.github/workflows/ci.yml` and `app/pubspec.yaml`, plus the `support/submodules/flutter` git submodule). Run `mise install` once, then use **`mise exec -- flutter` / `mise exec -- dart`** (or an activated mise shell) instead of the system-wide toolchain.
 Bumping the version means updating all four places — see the "Bump Flutter" section of `CONTRIBUTING.md`.
 
 ## Commands
@@ -39,23 +39,23 @@ Bumping the version means updating all four places — see the "Bump Flutter" se
 Run from `app/` unless stated otherwise.
 
 ```bash
-fvm flutter pub get
-fvm dart run build_runner build  # dart_mappable, freezed, flutter_gen, mockito
-fvm dart run slang               # i18n codegen (slang_build_runner is disabled in build.yaml)
-fvm flutter run
+mise exec -- flutter pub get
+mise exec -- dart run build_runner build  # dart_mappable, freezed, flutter_gen, mockito
+mise exec -- dart run slang               # i18n codegen (slang_build_runner is disabled in build.yaml)
+mise exec -- flutter run
 ```
 
 Checks (what CI runs):
 
 ```bash
-fvm dart format --set-exit-if-changed lib test   # CI deletes lib/gen first; generated code is not format-checked
-fvm flutter analyze
-fvm flutter test
-fvm flutter test test/unit/util/security_helper_test.dart          # single file
-fvm flutter test --plain-name 'some test name'                     # single test
+mise exec -- dart format --set-exit-if-changed lib test   # CI deletes lib/gen first; generated code is not format-checked
+mise exec -- flutter analyze
+mise exec -- flutter test
+mise exec -- flutter test test/unit/util/security_helper_test.dart          # single file
+mise exec -- flutter test --plain-name 'some test name'                     # single test
 ```
 
-Formatting is **150 columns** (`page_width: 150` in `analysis_options.yaml`, `trailing_commas: preserve`). Any tool that reformats generated Dart at 80 columns creates pure noise — reformat with `fvm dart format` afterwards.
+Formatting is **150 columns** (`page_width: 150` in `analysis_options.yaml`, `trailing_commas: preserve`). Any tool that reformats generated Dart at 80 columns creates pure noise — reformat with `mise exec -- dart format` afterwards.
 
 Rust:
 

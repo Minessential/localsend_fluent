@@ -161,7 +161,7 @@ buildTypes {
 
 Suppose we want to update flutter to `3.41.9`:
 
-1. Update flutter from fvm: `fvm use 3.41.9`
+1. Update the pin in `mise.toml`: `flutter = "3.41.9"`, then run `mise install`
 2. Update flutter from submodule:
    1. `git submodule update --init`
    2. `cd support/submodules/flutter`
