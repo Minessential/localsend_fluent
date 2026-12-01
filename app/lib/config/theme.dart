@@ -133,7 +133,7 @@ AccentColor _determineAccentColor(ColorMode mode, Color customColor, Brightness 
 }
 
 extension FluentThemeDataExt on FluentThemeData {
-  Color get autoGrey => brightness.isLight ? Colors.black.withOpacity(0.5) : Colors.white.withOpacity(0.5);
+  Color get autoGrey => brightness.isLight ? Colors.black.withValues(alpha: 0.5) : Colors.white.withValues(alpha: 0.5);
 }
 
 /// Get background color for cards

@@ -1,4 +1,3 @@
-
 import 'package:flutter/widgets.dart';
 
 /// Behaves like a [Column] if there is enough space, otherwise like a [ListView].

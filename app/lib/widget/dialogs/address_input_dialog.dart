@@ -22,7 +22,8 @@ import 'package:routerino/routerino.dart';
 
 enum _InputMode {
   hashtag,
-  ip;
+  ip
+  ;
 
   String get label => switch (this) {
     _InputMode.hashtag => t.dialogs.addressInput.hashtag,

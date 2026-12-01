@@ -97,14 +97,15 @@ class _QuickActionsDialogState extends State<QuickActionsDialog> with Refena {
             ),
             const SizedBox(height: 5),
             Visibility(
-                visible: !_isValid,
-                child: Text(
-                  t.sanitization.invalid,
-                  style: TextStyle(color: Colors.warningPrimaryColor),
-                )),
+              visible: !_isValid,
+              child: Text(
+                t.sanitization.invalid,
+                style: TextStyle(color: Colors.warningPrimaryColor),
+              ),
+            ),
             const SizedBox(height: 10),
             Checkbox(
-              content:Text( t.dialogs.quickActions.padZero),
+              content: Text(t.dialogs.quickActions.padZero),
               checked: _padZero,
               onChanged: (b) {
                 setState(() {
@@ -123,10 +124,7 @@ class _QuickActionsDialogState extends State<QuickActionsDialog> with Refena {
               },
             ),
             const SizedBox(height: 10),
-            if (_padZero)
-              Text('${t.general.example}: ${_prefix}04.jpg')
-            else
-              Text('${t.general.example}: ${_prefix}4.jpg'),
+            if (_padZero) Text('${t.general.example}: ${_prefix}04.jpg') else Text('${t.general.example}: ${_prefix}4.jpg'),
           ],
           if (_action == _QuickAction.random) Text('${t.general.example}: $_randomUuid.jpg'),
         ],

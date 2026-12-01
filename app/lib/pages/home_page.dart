@@ -167,7 +167,7 @@ class _HomePageState extends State<HomePage> with Refena {
                 Container(
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: FluentTheme.of(context).resources.solidBackgroundFillColorBase.withOpacity(0.9),
+                    color: FluentTheme.of(context).resources.solidBackgroundFillColorBase.withValues(alpha: 0.9),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,

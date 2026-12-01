@@ -36,7 +36,9 @@ class BaseNormalPage extends StatelessWidget {
           var title = Text(windowTitle ?? t.appNameF);
 
           if (checkPlatformIsDesktop()) {
-            return DragToMoveArea(child: Container(alignment: Alignment.centerLeft, child: title));
+            return DragToMoveArea(
+              child: Container(alignment: Alignment.centerLeft, child: title),
+            );
           } else {
             return title;
           }
@@ -45,9 +47,9 @@ class BaseNormalPage extends StatelessWidget {
           final appLogo = Center(child: LocalSendLogo(withText: false, size: 25));
           return switch (windowLeadingType) {
             WindowLeadingType.back => IconButton(
-                icon: Center(child: const Icon(FluentIcons.arrow_left_20_regular, size: 20)),
-                onPressed: () => Navigator.of(context).maybePop(),
-              ),
+              icon: Center(child: const Icon(FluentIcons.arrow_left_20_regular, size: 20)),
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
             WindowLeadingType.appLogo => checkPlatformIsDesktop() ? DragToMoveArea(child: appLogo) : appLogo,
             WindowLeadingType.custom => windowLeading,
           };
