@@ -29,7 +29,7 @@ void main() {
     for (final enabled in [false, true]) {
       test('repairs bool quick save $enabled in storage version $version before reading settings', () async {
         final service = await initialize({
-          if (version != null) 'ls_version': version,
+          'ls_version': ?version,
           'ls_quick_save': enabled,
         });
 
@@ -46,7 +46,7 @@ void main() {
     for (final mode in QuickSaveMode.values) {
       test('preserves string quick save ${mode.name} in storage version $version', () async {
         final service = await initialize({
-          if (version != null) 'ls_version': version,
+          'ls_version': ?version,
           'ls_quick_save': mode.name,
           'ls_https': false,
         });

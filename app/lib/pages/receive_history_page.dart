@@ -28,7 +28,8 @@ enum _EntryOption {
   open,
   showInFolder,
   info,
-  delete;
+  delete
+  ;
 
   String get label {
     return switch (this) {
@@ -173,7 +174,7 @@ class ReceiveHistoryPage extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.fade,
                             softWrap: false,
-                            style: theme.typography.caption?.copyWith(color: theme.typography.caption?.color?.withOpacity(0.8)),
+                            style: theme.typography.caption?.copyWith(color: theme.typography.caption?.color?.withValues(alpha: 0.8)),
                           ),
                         ],
                       ),

@@ -50,14 +50,18 @@ class AboutPage extends StatelessWidget {
           Text(t.aboutPage.description.join('\n\n')),
           const SizedBox(height: 20),
           Text(t.aboutPage.author, style: const TextStyle(fontWeight: FontWeight.bold)),
-          Text.rich(_buildContributor(
-            label: 'LocalSend: Tien Do Nam (@Tienisto)',
-            primaryColor: primaryColor,
-          )),
-          Text.rich(_buildContributor(
-            label: 'LocalSend(Fluent): Mine (@Minessential)',
-            primaryColor: primaryColor,
-          )),
+          Text.rich(
+            _buildContributor(
+              label: 'LocalSend: Tien Do Nam (@Tienisto)',
+              primaryColor: primaryColor,
+            ),
+          ),
+          Text.rich(
+            _buildContributor(
+              label: 'LocalSend(Fluent): Mine (@Minessential)',
+              primaryColor: primaryColor,
+            ),
+          ),
           const SizedBox(height: 20),
           Text(t.aboutPage.contributors, style: const TextStyle(fontWeight: FontWeight.bold)),
           ..._contributors.map((contributor) {
@@ -146,22 +150,19 @@ class AboutPage extends StatelessWidget {
               ),
               HyperlinkButton(
                 onPressed: () async {
-                  await launchUrl(Uri.parse('https://github.com/Minessential/localsend_fluent'),
-                      mode: LaunchMode.externalApplication);
+                  await launchUrl(Uri.parse('https://github.com/Minessential/localsend_fluent'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Github (LocalSend(Fluent))'),
               ),
               HyperlinkButton(
                 onPressed: () async {
-                  await launchUrl(Uri.parse('https://github.com/localsend/localsend'),
-                      mode: LaunchMode.externalApplication);
+                  await launchUrl(Uri.parse('https://github.com/localsend/localsend'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Github (LocalSend)'),
               ),
               HyperlinkButton(
                 onPressed: () async {
-                  await launchUrl(Uri.parse('https://codeberg.org/localsend/localsend'),
-                      mode: LaunchMode.externalApplication);
+                  await launchUrl(Uri.parse('https://codeberg.org/localsend/localsend'), mode: LaunchMode.externalApplication);
                 },
                 child: const Text('Codeberg (LocalSend)'),
               ),

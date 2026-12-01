@@ -30,7 +30,7 @@ class CannotOpenFileDialog extends StatelessWidget {
               Container(),
               FilledButton(onPressed: () => context.pop(), child: Text(t.general.close)),
               Container(),
-            ]
+            ],
           ],
         ),
       );

@@ -34,7 +34,8 @@ class UniversalListItem extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 42),
             decoration: ShapeDecoration(
               color: backgroundColor?.resolve(states) ?? theme.resources.cardBackgroundFillColorDefault,
-              shape: shape ??
+              shape:
+                  shape ??
                   RoundedRectangleBorder(
                     side: BorderSide(color: theme.resources.cardStrokeColorDefault),
                     borderRadius: const BorderRadius.vertical(top: Radius.circular(6.0), bottom: Radius.circular(6.0)),
@@ -46,7 +47,7 @@ class UniversalListItem extends StatelessWidget {
               children: [
                 if (leading != null) Padding(padding: const EdgeInsetsDirectional.only(end: 10.0), child: leading!),
                 Expanded(child: title),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
           ),

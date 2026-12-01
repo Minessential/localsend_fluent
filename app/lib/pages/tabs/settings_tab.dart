@@ -723,38 +723,32 @@ class _SettingsEntry extends StatelessWidget {
 ///SettingExpanderEntry
 class _SettingExpanderEntry extends StatelessWidget {
   const _SettingExpanderEntry({
-    this.icon,
     this.iconWidget,
     required this.title,
     this.subTitle,
-    this.subWidget,
     this.trailing,
     required this.content,
-    this.onStateChanged,
   });
 
-  final IconData? icon;
   final Widget? iconWidget;
   final String title;
   final String? subTitle;
-  final Widget? subWidget;
   final Widget? trailing;
   final Widget content;
-  final ValueChanged<bool>? onStateChanged;
 
   @override
   Widget build(BuildContext context) {
     return Expander(
-      leading: icon == null && iconWidget == null
+      leading: iconWidget == null
           ? const SizedBox.shrink()
           : Padding(
               padding: const EdgeInsets.only(right: 6.0),
-              child: SizedBox(height: 24, width: 24, child: iconWidget ?? Icon(icon, size: 24.0)),
+              child: SizedBox(height: 24, width: 24, child: iconWidget),
             ),
       header: Container(
         alignment: Alignment.centerLeft,
         constraints: BoxConstraints(minHeight: 64),
-        child: subTitle == null && subWidget == null
+        child: subTitle == null
             ? Text(title)
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -762,14 +756,13 @@ class _SettingExpanderEntry extends StatelessWidget {
                   Text(title),
                   DefaultTextStyle(
                     style: FluentTheme.of(context).typography.caption ?? const TextStyle(),
-                    child: subWidget ?? Text(subTitle!),
+                    child: Text(subTitle!),
                   ),
                 ],
               ),
       ),
       trailing: trailing != null ? ConstrainedBox(constraints: const BoxConstraints(maxWidth: 150), child: trailing) : null,
       contentPadding: EdgeInsets.zero,
-      onStateChanged: onStateChanged,
       content: content,
     );
   }
