@@ -258,7 +258,15 @@ mod tests {
     fn formats_nanosecond_timestamp() {
         let time = SystemTime::UNIX_EPOCH + Duration::from_nanos(123_456_789);
         let formatted = format_timestamp(time).unwrap();
-        assert_eq!(formatted, "1970-01-01T00:00:00.123456789Z");
+        // Windows SystemTime has 100 ns precision, so constructing `time`
+        // already truncates the final two digits. The round trip must still
+        // preserve the original platform value.
+        let expected = if cfg!(windows) {
+            "1970-01-01T00:00:00.1234567Z"
+        } else {
+            "1970-01-01T00:00:00.123456789Z"
+        };
+        assert_eq!(formatted, expected);
         assert_eq!(parse_timestamp(&formatted), Some(time));
     }
 
