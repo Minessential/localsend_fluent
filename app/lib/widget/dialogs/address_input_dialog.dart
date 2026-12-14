@@ -89,7 +89,7 @@ class _AddressInputDialogState extends State<AddressInputDialog> with Refena {
                 );
 
             if (!deviceCompleter.isCompleted) {
-              foundDevice = response.body.toDevice(ip, port, https);
+              foundDevice = response.toDevice(ip, port, https);
               deviceCompleter.complete();
             }
           } catch (e) {
