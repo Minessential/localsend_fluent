@@ -130,19 +130,6 @@ class _LinkDonation extends StatelessWidget {
             ],
           ),
         ),
-        HyperlinkButton(
-          onPressed: () async {
-            await launchUrl(Uri.parse('https://ko-fi.com/tienisto'), mode: LaunchMode.externalApplication);
-          },
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(FluentIcons.open_16_regular, size: 16),
-              const SizedBox(width: 5),
-              const Text('Ko-fi'),
-            ],
-          ),
-        ),
       ],
     );
   }
