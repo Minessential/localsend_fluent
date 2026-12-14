@@ -56,7 +56,7 @@ void main() {
     return (container: container, events: events);
   }
 
-  for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter]) {
+  for (final key in [LogicalKeyboardKey.enter, LogicalKeyboardKey.numpadEnter, LogicalKeyboardKey.select]) {
     testWidgets('plain ${key.keyLabel} accepts selected files with page focus', (tester) async {
       final result = await pumpReceive(tester);
       await tester.sendKeyEvent(key);
@@ -69,6 +69,7 @@ void main() {
     final result = await pumpReceive(tester, selected: false);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.sendKeyEvent(LogicalKeyboardKey.numpadEnter);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select, platform: 'android');
     expect(result.events, isEmpty);
   });
 
@@ -133,6 +134,39 @@ void main() {
     expect(find.byType(ReceivePage), findsNothing);
     expect(find.text('Root'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('D-pad reaches both Fluent receive buttons and OK activates Accept', (tester) async {
+    final result = await pumpReceive(tester);
+    FocusNode focus(String label) => Focus.of(tester.element(find.text(label)));
+    expect(focus(t.general.accept).hasPrimaryFocus, isFalse);
+    expect(focus(t.general.decline).hasPrimaryFocus, isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight, platform: 'android');
+    await tester.pumpAndSettle();
+    // Preserve the fork's Accept-then-Decline visual order.
+    expect(focus(t.general.accept).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight, platform: 'android');
+    await tester.pumpAndSettle();
+    expect(focus(t.general.decline).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft, platform: 'android');
+    await tester.pumpAndSettle();
+    expect(focus(t.general.accept).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select, platform: 'android');
+    await tester.pumpAndSettle();
+    expect(result.events, ['accept']);
+  });
+
+  testWidgets('D-pad OK on Decline declines once rather than accepting', (tester) async {
+    final result = await pumpReceive(tester);
+    for (var i = 0; i < 2; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight, platform: 'android');
+      await tester.pumpAndSettle();
+    }
+    expect(Focus.of(tester.element(find.text(t.general.decline))).hasPrimaryFocus, isTrue);
+    await tester.sendKeyEvent(LogicalKeyboardKey.select, platform: 'android');
+    await tester.pumpAndSettle();
+    expect(result.events, ['decline']);
+    expect(find.text('Root'), findsOneWidget);
   });
 
   testWidgets('global Escape still dismisses a received message once', (tester) async {

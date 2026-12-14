@@ -12,8 +12,10 @@ import 'package:localsend_app/pages/tabs/receive_tab.dart';
 import 'package:localsend_app/pages/tabs/send_tab.dart';
 import 'package:localsend_app/pages/tabs/settings_tab.dart';
 import 'package:localsend_app/provider/selection/selected_sending_files_provider.dart';
+import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/util/native/cross_file_converters.dart';
 import 'package:localsend_app/widget/responsive_builder.dart';
+import 'package:localsend_app/widget/tv_side_menu_focus.dart';
 import 'package:refena_flutter/refena_flutter.dart';
 import 'package:routerino/routerino.dart';
 
@@ -62,23 +64,18 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> with Refena {
   bool _dragAndDropIndicator = false;
 
-  List<NavigationPaneItem> items = [
-    PaneItem(
-      icon: Icon(HomeTab.receive.icon),
-      title: Text(HomeTab.receive.label),
-      body: ScaffoldPage(content: ReceiveTab()),
-    ),
-    PaneItem(
-      icon: Icon(HomeTab.send.icon),
-      title: Text(HomeTab.send.label),
-      body: SendTab(),
-    ),
-    PaneItem(
-      icon: Icon(HomeTab.history.icon),
-      title: Text(HomeTab.history.label),
-      body: ReceiveHistoryPage(),
-    ),
-  ];
+  // Pane order differs from HomeTab's enum order (History precedes the Settings footer).
+  static const _paneTabs = [HomeTab.receive, HomeTab.send, HomeTab.history, HomeTab.settings];
+  final _menuNodes = List.generate(4, (index) => FocusNode(debugLabel: 'Home menu $index'));
+  final _pageNodes = List.generate(4, (index) => FocusNode(debugLabel: 'Home page $index', canRequestFocus: false, skipTraversal: true));
+
+  @override
+  void dispose() {
+    for (final node in [..._menuNodes, ..._pageNodes]) {
+      node.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -96,6 +93,14 @@ class _HomePageState extends State<HomePage> with Refena {
     Routerino.transition = RouterinoTransition.fade();
 
     final vm = context.watch(homePageControllerProvider);
+    final isTv = context.watch(tvProvider);
+    PaneItem item(HomeTab tab, Widget body) => PaneItem(
+      icon: Icon(tab.icon),
+      title: Text(tab.label),
+      body: Focus(focusNode: _pageNodes[_paneTabs.indexOf(tab)], child: body),
+      focusNode: _menuNodes[_paneTabs.indexOf(tab)],
+      autofocus: isTv && tab == widget.initialTab,
+    );
 
     return DropTarget(
       onDragEntered: (_) {
@@ -135,32 +140,37 @@ class _HomePageState extends State<HomePage> with Refena {
         builder: (sizingInformation) {
           return Stack(
             children: [
-              BaseNormalPage(
-                windowLeadingType: WindowLeadingType.appLogo,
-                pane: NavigationPane(
-                  selected: vm.currentTab.index,
-                  onItemPressed: (index) {
-                    // Do anything you want to do, such as:
-                    // print(NavigationView.of(context).displayMode);
-                    // if (index == topIndex) {
-                    //   if (displayMode == PaneDisplayMode.open) {
-                    //     setState(
-                    //         () => this.displayMode = PaneDisplayMode.compact);
-                    //   } else if (displayMode == PaneDisplayMode.compact) {
-                    //     setState(() => this.displayMode = PaneDisplayMode.open);
-                    //   }
-                    // }
-                  },
-                  onChanged: (index) => vm.changeTab(HomeTab.values[index]),
-                  displayMode: displayMode(sizingInformation),
-                  items: items,
-                  footerItems: [
-                    PaneItem(
-                      icon: Icon(HomeTab.settings.icon),
-                      title: Text(HomeTab.settings.label),
-                      body: SettingsTab(),
-                    ),
-                  ],
+              TvSideMenuFocus.pane(
+                selectedIndex: _paneTabs.indexOf(vm.currentTab),
+                menuNodes: isTv ? _menuNodes : const [],
+                pageNode: _pageNodes[_paneTabs.indexOf(vm.currentTab)],
+                pane: BaseNormalPage(
+                  windowLeadingType: WindowLeadingType.appLogo,
+                  pane: NavigationPane(
+                    selected: _paneTabs.indexOf(vm.currentTab),
+                    onItemPressed: (index) {
+                      // Do anything you want to do, such as:
+                      // print(NavigationView.of(context).displayMode);
+                      // if (index == topIndex) {
+                      //   if (displayMode == PaneDisplayMode.open) {
+                      //     setState(
+                      //         () => this.displayMode = PaneDisplayMode.compact);
+                      //   } else if (displayMode == PaneDisplayMode.compact) {
+                      //     setState(() => this.displayMode = PaneDisplayMode.open);
+                      //   }
+                      // }
+                    },
+                    onChanged: (index) => vm.changeTab(_paneTabs[index]),
+                    displayMode: isTv ? PaneDisplayMode.open : displayMode(sizingInformation),
+                    items: [
+                      item(HomeTab.receive, const ScaffoldPage(content: ReceiveTab())),
+                      item(HomeTab.send, const SendTab()),
+                      item(HomeTab.history, const ReceiveHistoryPage()),
+                    ],
+                    footerItems: [
+                      item(HomeTab.settings, const SettingsTab()),
+                    ],
+                  ),
                 ),
               ),
               if (_dragAndDropIndicator)

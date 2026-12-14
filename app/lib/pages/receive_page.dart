@@ -106,175 +106,179 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
           canPop: true,
           child: BaseNormalPage(
             windowTitle: senderFavoriteEntry?.alias ?? vm.sender.alias,
-            body: SafeArea(
-              child: Center(
-                child: Builder(
-                  builder: (context) {
-                    final height = MediaQuery.of(context).size.height;
-                    final smallUi = vm.message != null && height < 600;
-                    return Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: smallUi ? 20 : 30),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                Column(
-                                  children: [
-                                    if (vm.showSenderInfo && !smallUi)
-                                      Padding(
-                                        padding: const EdgeInsets.only(bottom: 10),
-                                        child: Icon(vm.sender.deviceType.icon, size: 64),
-                                      ),
-                                    Builder(
-                                      builder: (context) {
-                                        final alias = senderFavoriteEntry?.alias ?? vm.sender.alias;
-                                        if (alias.isEmpty) {
-                                          return Text('', style: TextStyle(fontSize: smallUi ? 32 : 48));
-                                        }
-                                        return FittedBox(
-                                          child: Text(
-                                            senderFavoriteEntry?.alias ?? vm.sender.alias,
-                                            style: TextStyle(fontSize: smallUi ? 32 : 48),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                    if (vm.showSenderInfo && vm.sender.deviceModel != null) ...[
-                                      const SizedBox(height: 10),
-                                      Center(
-                                        child: DeviceBadge(
-                                          backgroundColor: Color.lerp(FluentTheme.of(context).accentColor, Colors.white, 0.3)!,
-                                          foregroundColor: FluentTheme.of(context).resources.textFillColorPrimary,
-                                          label: vm.sender.deviceModel!,
-                                        ),
-                                      ),
-                                    ],
-                                  ],
-                                ),
-                                Flexible(
-                                  child: Column(
+            body: FocusScope(
+              autofocus: true,
+              onKeyEvent: (node, event) => _onKeyEvent(vm, node, event),
+              child: SafeArea(
+                child: Center(
+                  child: Builder(
+                    builder: (context) {
+                      final height = MediaQuery.of(context).size.height;
+                      final smallUi = vm.message != null && height < 600;
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: smallUi ? 20 : 30),
+                        child: Column(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  Column(
                                     children: [
-                                      Text(
-                                        vm.message != null
-                                            ? (vm.isLink ? t.receivePage.subTitleLink : t.receivePage.subTitleMessage)
-                                            : t.receivePage.subTitle(n: vm.files.length),
-                                        style: smallUi ? FluentTheme.of(context).typography.subtitle : FluentTheme.of(context).typography.title,
-                                        textAlign: TextAlign.center,
-                                      ),
-                                      if (vm.showSenderInfo && vm.message == null)
+                                      if (vm.showSenderInfo && !smallUi)
                                         Padding(
-                                          padding: const EdgeInsets.only(top: 8),
-                                          child: Row(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            spacing: 12,
-                                            children: [
-                                              CustomIconLabelButton(
-                                                ButtonType.outlined,
-                                                onPressed: !vm.sender.https
-                                                    ? null
-                                                    : () async => await context.push(
-                                                        () => VerifyPage(
-                                                          fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
-                                                        ),
-                                                      ),
-
-                                                icon: Icon(FluentIcons.shield_20_regular, size: 20),
-                                                label: Text(t.verifyPage.title),
-                                              ),
-                                              CustomIconLabelButton(
-                                                ButtonType.outlined,
-                                                onPressed: () async {
-                                                  await context.push(() => ReceiveOptionsPage(vm));
-                                                },
-                                                icon: const Icon(FluentIcons.settings_20_regular, size: 20),
-                                                label: Text(t.receiveOptionsPage.title),
-                                              ),
-                                            ],
+                                          padding: const EdgeInsets.only(bottom: 10),
+                                          child: Icon(vm.sender.deviceType.icon, size: 64),
+                                        ),
+                                      Builder(
+                                        builder: (context) {
+                                          final alias = senderFavoriteEntry?.alias ?? vm.sender.alias;
+                                          if (alias.isEmpty) {
+                                            return Text('', style: TextStyle(fontSize: smallUi ? 32 : 48));
+                                          }
+                                          return FittedBox(
+                                            child: Text(
+                                              senderFavoriteEntry?.alias ?? vm.sender.alias,
+                                              style: TextStyle(fontSize: smallUi ? 32 : 48),
+                                              textAlign: TextAlign.center,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                      if (vm.showSenderInfo && vm.sender.deviceModel != null) ...[
+                                        const SizedBox(height: 10),
+                                        Center(
+                                          child: DeviceBadge(
+                                            backgroundColor: Color.lerp(FluentTheme.of(context).accentColor, Colors.white, 0.3)!,
+                                            foregroundColor: FluentTheme.of(context).resources.textFillColorPrimary,
+                                            label: vm.sender.deviceModel!,
                                           ),
                                         ),
-                                      if (vm.message != null)
-                                        Flexible(
-                                          child: Column(
-                                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Flexible(
-                                                child: Padding(
-                                                  padding: const EdgeInsets.only(top: 20),
-                                                  child: Card(
-                                                    child: SingleChildScrollView(
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.all(10),
-                                                        child: SelectableText(vm.message!),
+                                      ],
+                                    ],
+                                  ),
+                                  Flexible(
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          vm.message != null
+                                              ? (vm.isLink ? t.receivePage.subTitleLink : t.receivePage.subTitleMessage)
+                                              : t.receivePage.subTitle(n: vm.files.length),
+                                          style: smallUi ? FluentTheme.of(context).typography.subtitle : FluentTheme.of(context).typography.title,
+                                          textAlign: TextAlign.center,
+                                        ),
+                                        if (vm.showSenderInfo && vm.message == null)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 8),
+                                            child: Row(
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              spacing: 12,
+                                              children: [
+                                                CustomIconLabelButton(
+                                                  ButtonType.outlined,
+                                                  onPressed: !vm.sender.https
+                                                      ? null
+                                                      : () async => await context.push(
+                                                          () => VerifyPage(
+                                                            fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
+                                                          ),
+                                                        ),
+
+                                                  icon: Icon(FluentIcons.shield_20_regular, size: 20),
+                                                  label: Text(t.verifyPage.title),
+                                                ),
+                                                CustomIconLabelButton(
+                                                  ButtonType.outlined,
+                                                  onPressed: () async {
+                                                    await context.push(() => ReceiveOptionsPage(vm));
+                                                  },
+                                                  icon: const Icon(FluentIcons.settings_20_regular, size: 20),
+                                                  label: Text(t.receiveOptionsPage.title),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        if (vm.message != null)
+                                          Flexible(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Flexible(
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(top: 20),
+                                                    child: Card(
+                                                      child: SingleChildScrollView(
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.all(10),
+                                                          child: SelectableText(vm.message!),
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
                                                 ),
-                                              ),
-                                              const SizedBox(height: 10),
-                                              Wrap(
-                                                alignment: WrapAlignment.center,
-                                                spacing: 20,
-                                                runSpacing: 10,
-                                                children: [
-                                                  if (vm.showSenderInfo)
+                                                const SizedBox(height: 10),
+                                                Wrap(
+                                                  alignment: WrapAlignment.center,
+                                                  spacing: 20,
+                                                  runSpacing: 10,
+                                                  children: [
+                                                    if (vm.showSenderInfo)
+                                                      CustomIconLabelButton(
+                                                        ButtonType.outlined,
+                                                        onPressed: () async => await context.push(
+                                                          () => VerifyPage(
+                                                            fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
+                                                          ),
+                                                        ),
+                                                        icon: Icon(FluentIcons.shield_20_regular, size: 20),
+                                                        label: Text(t.verifyPage.title),
+                                                      ),
                                                     CustomIconLabelButton(
                                                       ButtonType.outlined,
-                                                      onPressed: () async => await context.push(
-                                                        () => VerifyPage(
-                                                          fingerprint: CombinedFingerprint.load(context, vm.sender.fingerprint),
-                                                        ),
-                                                      ),
-                                                      icon: Icon(FluentIcons.shield_20_regular, size: 20),
-                                                      label: Text(t.verifyPage.title),
-                                                    ),
-                                                  CustomIconLabelButton(
-                                                    ButtonType.outlined,
-                                                    onPressed: () async {
-                                                      unawaited(
-                                                        Clipboard.setData(ClipboardData(text: vm.message!)),
-                                                      );
-                                                      if (checkPlatformIsDesktop()) {
-                                                        context.showSnackBar(t.general.copiedToClipboard);
-                                                      }
-                                                      vm.onAccept();
-                                                      if (context.mounted) context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
-                                                    },
-                                                    icon: Icon(FluentIcons.copy_20_regular, size: 20),
-                                                    label: Text(t.general.copy),
-                                                  ),
-                                                  if (vm.isLink)
-                                                    CustomIconLabelButton(
-                                                      ButtonType.filled,
-                                                      onPressed: () {
-                                                        // ignore: discarded_futures
-                                                        launchUrl(Uri.parse(vm.message!), mode: LaunchMode.externalApplication);
+                                                      onPressed: () async {
+                                                        unawaited(
+                                                          Clipboard.setData(ClipboardData(text: vm.message!)),
+                                                        );
+                                                        if (checkPlatformIsDesktop()) {
+                                                          context.showSnackBar(t.general.copiedToClipboard);
+                                                        }
                                                         vm.onAccept();
-                                                        context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                                        if (context.mounted) context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
                                                       },
-                                                      icon: const Icon(FluentIcons.open_20_regular, size: 20),
-                                                      label: Text(t.general.open),
+                                                      icon: Icon(FluentIcons.copy_20_regular, size: 20),
+                                                      label: Text(t.general.copy),
                                                     ),
-                                                ],
-                                              ),
-                                              const SizedBox(height: 10),
-                                            ],
+                                                    if (vm.isLink)
+                                                      CustomIconLabelButton(
+                                                        ButtonType.filled,
+                                                        onPressed: () {
+                                                          // ignore: discarded_futures
+                                                          launchUrl(Uri.parse(vm.message!), mode: LaunchMode.externalApplication);
+                                                          vm.onAccept();
+                                                          context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+                                                        },
+                                                        icon: const Icon(FluentIcons.open_20_regular, size: 20),
+                                                        label: Text(t.general.open),
+                                                      ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 10),
+                                              ],
+                                            ),
                                           ),
-                                        ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          ),
-                          _Actions(vm, onDecline: () => _decline(vm)),
-                        ],
-                      ),
-                    );
-                  },
+                            _Actions(vm, onDecline: () => _decline(vm)),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ),
               ),
             ),
@@ -282,6 +286,31 @@ class _ReceivePageState extends State<ReceivePage> with Refena {
         );
       },
     );
+  }
+
+  KeyEventResult _onKeyEvent(ReceivePageVm vm, FocusNode node, KeyEvent event) {
+    final keyboard = HardwareKeyboard.instance;
+    if (vm.message != null ||
+        vm.status == SessionStatus.canceledBySender ||
+        event is! KeyDownEvent ||
+        keyboard.isControlPressed ||
+        keyboard.isShiftPressed ||
+        keyboard.isAltPressed ||
+        keyboard.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    switch (event.logicalKey) {
+      case LogicalKeyboardKey.escape:
+        _decline(vm);
+        context.global.dispatch(NavigateAction.popUntil<WebSharePage>());
+        return KeyEventResult.handled;
+      case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter || LogicalKeyboardKey.select when node.hasPrimaryFocus:
+        if (ref.read(selectedReceivingFilesProvider).isNotEmpty) {
+          vm.onAccept();
+        }
+        return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
   }
 }
 
@@ -342,43 +371,23 @@ class _Actions extends StatelessWidget {
 
     return Column(
       children: [
-        Focus(
-          autofocus: true,
-          onKeyEvent: (node, event) {
-            final keyboard = HardwareKeyboard.instance;
-            if (event is! KeyDownEvent || keyboard.isControlPressed || keyboard.isShiftPressed || keyboard.isAltPressed || keyboard.isMetaPressed) {
-              return KeyEventResult.ignored;
-            }
-            switch (event.logicalKey) {
-              case LogicalKeyboardKey.escape:
-                decline();
-                // Do not let the global ShortcutWatcher pop the page a second time.
-                return KeyEventResult.handled;
-              // Let focused buttons retain their own Enter activation.
-              case LogicalKeyboardKey.enter || LogicalKeyboardKey.numpadEnter when node.hasPrimaryFocus:
-                onAccept?.call();
-                return KeyEventResult.handled;
-            }
-            return KeyEventResult.ignored;
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              CustomIconLabelButton(
-                ButtonType.filled,
-                onPressed: onAccept,
-                icon: const Icon(FluentIcons.checkmark_12_regular, size: 12),
-                label: Text(t.general.accept),
-              ),
-              const SizedBox(width: 20),
-              CustomIconLabelButton(
-                ButtonType.outlined,
-                onPressed: decline,
-                icon: const Icon(FluentIcons.dismiss_12_regular, size: 12),
-                label: Text(t.general.decline),
-              ),
-            ],
-          ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            CustomIconLabelButton(
+              ButtonType.filled,
+              onPressed: onAccept,
+              icon: const Icon(FluentIcons.checkmark_12_regular, size: 12),
+              label: Text(t.general.accept),
+            ),
+            const SizedBox(width: 20),
+            CustomIconLabelButton(
+              ButtonType.outlined,
+              onPressed: decline,
+              icon: const Icon(FluentIcons.dismiss_12_regular, size: 12),
+              label: Text(t.general.decline),
+            ),
+          ],
         ),
       ],
     );

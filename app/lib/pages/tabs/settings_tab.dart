@@ -12,6 +12,7 @@ import 'package:localsend_app/pages/settings/network_interfaces_page.dart';
 import 'package:localsend_app/pages/tabs/settings_tab_controller.dart';
 import 'package:localsend_app/provider/network/server/server_provider.dart';
 import 'package:localsend_app/provider/settings_provider.dart';
+import 'package:localsend_app/provider/tv_provider.dart';
 import 'package:localsend_app/provider/version_provider.dart';
 import 'package:localsend_app/util/alias_generator.dart';
 import 'package:localsend_app/util/device_type_ext.dart';
@@ -786,16 +787,21 @@ class _BooleanEntry extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTv = context.watch(tvProvider);
+    final toggle = ToggleSwitch(
+      onChanged: onChanged,
+      checked: value,
+      leadingContent: true,
+      content: Text(value ? t.settingsTab.toggleSwitch.on : t.settingsTab.toggleSwitch.off),
+    );
     return _SettingsEntry(
       icon: icon,
       label: label,
       subtitle: subtitle,
-      child: ToggleSwitch(
-        onChanged: onChanged,
-        checked: value,
-        leadingContent: true,
-        content: Text(value ? t.settingsTab.toggleSwitch.on : t.settingsTab.toggleSwitch.off),
-      ),
+      // On TV directional focus measures the whole row, not the narrow switch.
+      // UniversalListItem already draws the Fluent focus border and handles OK.
+      onPressed: isTv && onChanged != null ? () => onChanged!(!value) : null,
+      child: isTv ? ExcludeFocus(child: toggle) : toggle,
     );
   }
 }

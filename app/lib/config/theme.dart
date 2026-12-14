@@ -12,8 +12,9 @@ FluentThemeData getTheme(
   Color customColor,
   Brightness brightness,
   bool is10footScreen,
-  DynamicColors? dynamicColors,
-) {
+  DynamicColors? dynamicColors, {
+  bool isTv = false,
+}) {
   final accentColor = _determineAccentColor(colorMode, customColor, brightness, dynamicColors);
 
   // https://github.com/localsend/localsend/issues/52
@@ -44,6 +45,10 @@ FluentThemeData getTheme(
     visualDensity: VisualDensity.standard,
     focusTheme: FocusThemeData(
       glowFactor: is10footScreen ? 2.0 : 0.0,
+      // Fluent controls already draw FocusBorder: strengthen that border on TV,
+      // rather than stacking a second ring around every control.
+      primaryBorder: isTv ? BorderSide(color: brightness.isLight ? Colors.black : Colors.white, width: 2) : null,
+      renderOutside: isTv ? true : null,
     ),
     tooltipTheme: TooltipThemeData(
       waitDuration: Duration(milliseconds: 300),
