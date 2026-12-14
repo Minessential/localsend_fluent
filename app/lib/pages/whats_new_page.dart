@@ -41,7 +41,7 @@ class WhatsNewPage extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: FilledButton(
               onPressed: () => context.global.dispatch(NavigateAction.pop()),
-              child: Text(t.general.done),
+              child: Text(t.general.close),
             ),
           ),
         ],

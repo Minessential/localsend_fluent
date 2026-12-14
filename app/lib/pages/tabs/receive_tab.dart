@@ -14,6 +14,7 @@ import 'package:localsend_app/widget/animations/initial_fade_transition.dart';
 import 'package:localsend_app/widget/column_list_view.dart';
 import 'package:localsend_app/widget/local_send_logo.dart';
 import 'package:localsend_app/widget/rotating_widget.dart';
+import 'package:localsend_app/widget/whats_new_banner.dart';
 import 'package:localsend_isolates/util/sleep.dart';
 import 'package:refena_flutter/addons.dart';
 import 'package:refena_flutter/refena_flutter.dart';
@@ -149,10 +150,33 @@ class _CornerButtons extends StatelessWidget {
       alignment: Alignment.topRight,
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: IconButton(
-          key: const ValueKey('info-btn'),
-          onPressed: toggleAdvanced,
-          icon: const Icon(FluentIcons.info_20_regular, size: 20.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!showAdvanced)
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: AnimatedOpacity(
+                    opacity: showHistoryButton ? 1 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: IgnorePointer(
+                      ignoring: !showHistoryButton,
+                      child: ExcludeSemantics(excluding: !showHistoryButton, child: const WhatsNewBanner()),
+                    ),
+                  ),
+                ),
+              ),
+            Tooltip(
+              message: t.receiveHistoryPage.entryActions.info,
+              child: IconButton(
+                key: const ValueKey('info-btn'),
+                onPressed: toggleAdvanced,
+                icon: const Icon(FluentIcons.info_20_regular, size: 20.0),
+              ),
+            ),
+          ],
         ),
       ),
     );
