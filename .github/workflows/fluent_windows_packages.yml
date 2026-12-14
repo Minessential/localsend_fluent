@@ -73,6 +73,32 @@ jobs:
           "PACKAGE_VERSION=$packageVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "package_version=$packageVersion" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
 
+      # Upstream f3dc15a2 / subosito/flutter-action#409: newer Git for Windows omits unzip.
+      # Use Windows' native ZIP-capable tar on both x64 and ARM64, without assuming Chocolatey.
+      - name: Ensure unzip for Flutter setup
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          "$(cygpath --sysdir)/tar.exe" --version
+          tools_dir="$RUNNER_TEMP/flutter-unzip"
+          mkdir -p "$tools_dir"
+          cat > "$tools_dir/unzip" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          # Implement only the invocation used by flutter-action's setup.sh.
+          if [[ $# -ne 5 || $1 != -q || $2 != -o || $4 != -d ]]; then
+            echo 'Unsupported unzip arguments' >&2
+            exit 1
+          fi
+          mkdir -p "$5"
+          "$(cygpath --sysdir)/tar.exe" -xf "$3" -C "$5"
+          SH
+          chmod +x "$tools_dir/unzip"
+          cygpath -w "$tools_dir" >> "$GITHUB_PATH"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
