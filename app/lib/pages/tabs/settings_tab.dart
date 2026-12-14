@@ -568,7 +568,7 @@ class SettingsTab extends StatelessWidget {
                 _SettingExpanderEntry(
                   iconWidget: SizedBox(width: 24, height: 24, child: LocalSendLogo(withText: false)),
                   title: t.appName,
-                  subTitle: '© ${DateTime.now().year} Tien Do Nam',
+                  subTitle: '© ${DateTime.now().year} Tien Nam Do',
                   trailing: ref
                       .watch(versionProvider)
                       .maybeWhen(
@@ -649,7 +649,7 @@ class SettingsTab extends StatelessWidget {
                             orElse: () => Container(),
                           ),
                       Text(
-                        '© ${DateTime.now().year} Tien Do Nam',
+                        '© ${DateTime.now().year} Tien Nam Do',
                         textAlign: TextAlign.center,
                       ),
                       Center(

@@ -10,7 +10,7 @@
 	<Identity
 	  Name="Mine.LocalSend.Fluent"
 	  Publisher="CN=Minessential, C=CN"
-	  Version="1.19.0.65" />
+	  Version="1.19.2.67" />
 
 	<Properties>
 		<DisplayName>LocalSend(Fluent)</DisplayName>

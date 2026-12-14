@@ -1,3 +1,33 @@
+## 1.19.2 (2026-12-14)
+
+Upstream LocalSend 1.19.2 macOS changes adapted for LocalSend Fluent. These platform changes have not been validated on macOS hardware in this fork.
+
+- fix(macos): hand share-extension items to the app through a file so files, links and text are not lost during startup (@Tienisto)
+- fix(macos): wait for share handoff delivery or timeout before completing the extension request (@Tienisto)
+- refactor(macos): remove the app group and queue shared items in memory until Flutter is ready (@Tienisto)
+- chore: update upstream author and copyright display names to Tien Nam Do, keeping signing certificate identities unchanged
+- docs: accept translation contributions through pull requests and remove obsolete signing and unofficial preview claims
+
+## 1.19.1 (2026-12-11)
+
+Upstream LocalSend 1.19.1 changes adapted for LocalSend Fluent. TV behavior is covered by widget tests; TV hardware and Linux desktop integration have not been validated in this fork.
+
+- feat: show a Fluent banner in the receive tab instead of an automatic what's-new popup after an update (@Tienisto)
+- feat(android): use contrasting Fluent focus borders for TV controls without duplicate nested rings (@Tienisto)
+- security: verify the saved fingerprint when sending to a favorite device (@Tienisto)
+- security: limit JSON request body sizes to prevent memory exhaustion (@Tienisto)
+- security(signaling): only trust forwarded client addresses from configured trusted proxies (@Tienisto)
+- fix(signaling): group IPv4-mapped peers by their IPv4 address (@irfankarabacak)
+- perf: stop the rotating logo animation when idle, covered or in the background (@juanjomurillo12)
+- fix: show a delayed Fluent loading indicator while importing a large file selection from launch arguments (@zhangkom)
+- fix: use Close instead of Done on the what's-new page (@Tienisto)
+- fix: keep multicast discovery working on old kernels without `SO_REUSEPORT` (@k6G52m4Dz75W)
+- fix: remove the dead Ko-fi donate button (@Bittu-the-coder)
+- fix(cli): remove incomplete uploads and reserve unique destination paths atomically (@imeerkhurram)
+- fix(android): let TV remotes reach and activate receive buttons, move between sidebar and content, and leave text fields using Up/Down (@Tienisto)
+- fix(linux): pin desktop_drop with the portal transfer lifecycle fix for Dolphin and other portal-based file managers (@mehmetbahadirgungor)
+- i18n: correct Brazilian Portuguese, Belarusian, Italian and Ukrainian translations
+
 ## 1.19.0 (2026-11-23)
 
 Upstream LocalSend 1.19.0 changes adapted for LocalSend Fluent.
