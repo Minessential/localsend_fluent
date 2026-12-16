@@ -441,7 +441,7 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                       status.getLabel(remainingTime: _remainingTime ?? '-'),
                       style: const TextStyle(fontSize: 20),
                     ),
-                    CustomProgressBar(progress: _totalBytes == 0 ? 0 : 100 * currBytes / _totalBytes),
+                    CustomProgressBar(progress: _totalBytes == 0 ? 0 : currBytes / _totalBytes),
                     AnimatedCrossFade(
                       crossFadeState: _advanced ? CrossFadeState.showSecond : CrossFadeState.showFirst,
                       duration: const Duration(milliseconds: 200),

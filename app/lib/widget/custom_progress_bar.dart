@@ -1,6 +1,7 @@
 import 'package:fluent_ui/fluent_ui.dart';
 
 class CustomProgressBar extends StatelessWidget {
+  /// Progress from 0 to 1, or null for an indeterminate progress bar.
   final double? progress;
   final double borderRadius;
   final Color? color;
@@ -11,7 +12,7 @@ class CustomProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: ProgressBar(value: progress),
+      child: ProgressBar(value: progress == null ? null : progress! * 100),
     );
   }
 }

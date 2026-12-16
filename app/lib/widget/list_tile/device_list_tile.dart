@@ -60,7 +60,7 @@ class DeviceListTile extends StatelessWidget {
           else if (progress != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
-              child: CustomProgressBar(progress: progress! * 100),
+              child: CustomProgressBar(progress: progress),
             )
           else ...[
             if (device.ip != null)
